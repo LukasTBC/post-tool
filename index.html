@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Post-Tool – Coworking</title>
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Post-Tool" />
+<meta name="theme-color" content="#534AB7" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-bg: #ffffff;
+    --color-bg-secondary: #f7f7f5;
+    --color-text-primary: #1a1a1a;
+    --color-text-secondary: #6b6b68;
+    --color-border: rgba(0,0,0,0.12);
+    --color-border-mid: rgba(0,0,0,0.22);
+    --color-accent: #534AB7;
+    --color-accent-dark: #3C3489;
+    --color-accent-light: #EEEDFE;
+    --color-accent-text: #3C3489;
+    --color-success-bg: #EAF3DE;
+    --color-success-text: #27500A;
+    --color-error-bg: #FCEBEB;
+    --color-error-text: #791F1F;
+    --color-info-bg: #E6F1FB;
+    --color-info-text: #0C447C;
+    --color-info-border: #B5D4F4;
+    --color-teal-bg: #E1F5EE;
+    --color-teal-text: #085041;
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #1c1c1e;
+      --color-bg-secondary: #2c2c2e;
+      --color-text-primary: #f2f2f7;
+      --color-text-secondary: #98989f;
+      --color-border: rgba(255,255,255,0.1);
+      --color-border-mid: rgba(255,255,255,0.2);
+      --color-accent: #7B74D4;
+      --color-accent-dark: #9B96E0;
+      --color-accent-light: #26215C;
+      --color-accent-text: #CECBF6;
+      --color-success-bg: #173404;
+      --color-success-text: #C0DD97;
+      --color-error-bg: #501313;
+      --color-error-text: #F7C1C1;
+      --color-info-bg: #042C53;
+      --color-info-text: #B5D4F4;
+      --color-info-border: #185FA5;
+      --color-teal-bg: #04342C;
+      --color-teal-text: #9FE1CB;
+    }
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 16px 12px;
+    border-bottom: 0.5px solid var(--color-border);
+    background: var(--color-bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-icon i { font-size: 18px; color: #fff; }
+  .header-title { font-size: 16px; font-weight: 600; }
+  .header-sub { font-size: 12px; color: var(--color-text-secondary); }
+
+  .tab-bar {
+    display: flex;
+    border-bottom: 0.5px solid var(--color-border);
+    background: var(--color-bg);
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--color-text-secondary);
+    padding: 10px 4px 12px;
+    font-size: 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s;
+    font-family: inherit;
+  }
+  .tab-btn i { font-size: 20px; }
+  .tab-btn.active {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  .content { flex: 1; padding: 16px; overflow-y: auto; }
+
+  .card {
+    background: var(--color-bg);
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-info {
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--color-text-primary);
+    background: var(--color-bg-secondary);
+    border: 0.5px solid var(--color-border-mid);
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(83,74,183,0.15);
+    background: var(--color-bg);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .field { margin-bottom: 14px; }
+
+  .search-wrap { position: relative; }
+  .search-wrap i {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; color: var(--color-text-secondary); pointer-events: none;
+  }
+  .search-wrap input { padding-left: 36px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 10px 18px;
+    font-size: 15px; font-family: inherit; font-weight: 500;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--color-border-mid);
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    width: 100%;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:hover { background: var(--color-bg-secondary); }
+  .btn-primary {
+    background: var(--color-accent);
+    color: #fff;
+    border-color: var(--color-accent);
+  }
+  .btn-primary:hover { background: var(--color-accent-dark); border-color: var(--color-accent-dark); }
+  .btn-danger {
+    color: var(--color-error-text);
+    background: var(--color-error-bg);
+    border-color: transparent;
+  }
+  .btn-sm { padding: 6px 10px; font-size: 13px; width: auto; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { flex: 1; }
+
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    background: var(--color-accent-light);
+    color: var(--color-accent-text);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+  }
+
+  .customer-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border: 0.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    margin-bottom: 8px;
+    cursor: default;
+    transition: background 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .customer-row.selectable { cursor: pointer; }
+  .customer-row.selectable:active { background: var(--color-bg-secondary); }
+  .customer-info { flex: 1; min-width: 0; }
+  .customer-name { font-size: 14px; font-weight: 500; }
+  .customer-email {
+    font-size: 12px; color: var(--color-text-secondary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .customer-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+  .status-msg {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; line-height: 1.4; margin-bottom: 12px;
+  }
+  .status-msg i { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+  .status-success { background: var(--color-success-bg); color: var(--color-success-text); }
+  .status-error   { background: var(--color-error-bg);   color: var(--color-error-text); }
+  .status-info    { background: var(--color-info-bg);    color: var(--color-info-text); }
+
+  .dropzone {
+    border: 1.5px dashed var(--color-border-mid);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dropzone:active { background: var(--color-bg-secondary); }
+  .dropzone i { font-size: 28px; }
+  .dropzone span { font-size: 14px; }
+
+  .file-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--color-teal-bg); color: var(--color-teal-text);
+    border-radius: var(--radius-sm); padding: 9px 12px; font-size: 13px;
+  }
+  .file-chip i { font-size: 17px; flex-shrink: 0; }
+  .file-chip span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-chip button {
+    background: transparent; border: none; cursor: pointer;
+    color: var(--color-teal-text); padding: 2px; font-size: 16px;
+    display: flex; align-items: center;
+  }
+
+  .section-title {
+    font-size: 12px; font-weight: 600; color: var(--color-text-secondary);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin: 16px 0 8px;
+  }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 14px; color: var(--color-accent);
+    background: none; border: none; cursor: pointer; padding: 0 0 12px;
+    font-family: inherit; font-weight: 500;
+  }
+
+  .empty-state {
+    text-align: center; padding: 32px 16px;
+    color: var(--color-text-secondary); font-size: 14px;
+  }
+  .empty-state i { font-size: 36px; display: block; margin-bottom: 8px; opacity: 0.4; }
+
+  .hidden { display: none !important; }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @supports (padding-bottom: env(safe-area-inset-bottom)) {
+    .tab-bar { padding-bottom: env(safe-area-inset-bottom); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="header">
+    <div class="header-icon"><i class="ti ti-mail-forward"></i></div>
+    <div>
+      <div class="header-title">Post-Tool</div>
+      <div class="header-sub">Coworking Postweiterleitung</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-send-btn" onclick="switchTab('send')">
+      <i class="ti ti-send"></i>Senden
+    </button>
+    <button class="tab-btn" id="tab-customers-btn" onclick="switchTab('customers')">
+      <i class="ti ti-users"></i>Kunden
+    </button>
+    <button class="tab-btn" id="tab-settings-btn" onclick="switchTab('settings')">
+      <i class="ti ti-settings"></i>Einstellungen
+    </button>
+  </div>
+
+  <!-- TAB: SENDEN -->
+  <div id="tab-send" class="content">
+    <div id="send-select">
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px;">Für welchen Kunden ist Post eingegangen?</p>
+      <div class="search-wrap field">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="send-search" placeholder="Name oder Mail…" oninput="renderSendList()" />
+      </div>
+      <div id="send-customer-list"></div>
+    </div>
+
+    <div id="send-compose" class="hidden">
+      <button class="back-btn" onclick="backToSelect()"><i class="ti ti-arrow-left"></i> Zurück</button>
+
+      <div class="card" id="send-customer-card" style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"></div>
+
+      <div class="field">
+        <label class="field-label">PDF-Scan</label>
+        <input type="file" id="pdf-input" accept="application/pdf" style="display:none" onchange="handleFile(event)" />
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('pdf-input').click()">
+          <i class="ti ti-upload"></i>
+          <span>PDF auswählen</span>
+        </div>
+        <div class="file-chip hidden" id="file-chip">
+          <i class="ti ti-file"></i>
+          <span id="file-name"></span>
+          <button onclick="clearFile()" aria-label="Entfernen"><i class="ti ti-x"></i></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="mail-subject">Betreff</label>
+        <input type="text" id="mail-subject" />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="mail-note">Nachricht (optional)</label>
+        <textarea id="mail-note" placeholder="z.B. Absender, Hinweis zum Brief…"></textarea>
+      </div>
+
+      <div id="send-status"></div>
+
+      <button class="btn btn-primary" id="send-btn" onclick="sendMail()" disabled>
+        <i class="ti ti-send" id="send-icon"></i>
+        <span id="send-label">Mail senden</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB: KUNDEN -->
+  <div id="tab-customers" class="content hidden">
+    <button class="btn" id="add-btn" onclick="showAddForm()" style="margin-bottom:14px;">
+      <i class="ti ti-plus"></i> Neuen Kunden hinzufügen
+    </button>
+
+    <div id="customer-form" class="card hidden" style="margin-bottom:16px;">
+      <p style="font-size:14px;font-weight:500;margin-bottom:14px;" id="form-title">Neuer Kunde</p>
+      <div class="field">
+        <label class="field-label" for="f-name">Name / Firma</label>
+        <input type="text" id="f-name" placeholder="z.B. Müller GmbH" oninput="validateForm()" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="f-email">Weiterleitungs-Mail</label>
+        <input type="email" id="f-email" placeholder="kunde@example.com" oninput="validateForm()" />
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="cancelForm()">Abbrechen</button>
+        <button class="btn btn-primary" id="form-save-btn" onclick="saveCustomer()" disabled>Speichern</button>
+      </div>
+    </div>
+
+    <div class="search-wrap field">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" id="customer-search" placeholder="Suchen…" oninput="renderCustomerList()" />
+    </div>
+
+    <div id="customer-list"></div>
+  </div>
+
+  <!-- TAB: EINSTELLUNGEN -->
+  <div id="tab-settings" class="content hidden">
+    <div class="card card-info" style="margin-bottom:16px;">
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <i class="ti ti-info-circle" style="font-size:18px;color:var(--color-info-text);flex-shrink:0;margin-top:2px;" aria-hidden="true"></i>
+        <p style="font-size:13px;color:var(--color-info-text);line-height:1.5;">
+          Füge hier die Web-App-URL deines Google Apps Scripts ein. Das Script sendet die Mails von eurer hello@-Adresse.
+        </p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="script-url">Google Apps Script Web-App-URL</label>
+      <input type="url" id="script-url" placeholder="https://script.google.com/macros/s/…/exec" oninput="settingsDirty()" />
+    </div>
+
+    <div id="settings-status"></div>
+    <button class="btn btn-primary" id="settings-save-btn" onclick="saveSettings()" disabled>
+      <i class="ti ti-device-floppy"></i> Speichern
+    </button>
+
+    <div style="margin-top:32px;padding-top:20px;border-top:0.5px solid var(--color-border);">
+      <p class="section-title">Kundenliste</p>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px;">
+        Exportiere oder importiere die Kundenliste als JSON-Datei, um sie auf anderen Geräten einzuspielen.
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="exportCustomers()"><i class="ti ti-download"></i> Exportieren</button>
+        <button class="btn btn-sm" onclick="document.getElementById('import-input').click()"><i class="ti ti-upload"></i> Importieren</button>
+      </div>
+      <input type="file" id="import-input" accept=".json" style="display:none" onchange="importCustomers(event)" />
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = "coworking_customers_v3";
+const SCRIPT_URL_KEY = "coworking_script_url";
+
+const defaultCustomers = [
+  { id: 1, name: "Müller GmbH", email: "mueller@example.com" },
+  { id: 2, name: "Petra Schmidt", email: "p.schmidt@web.de" },
+];
+
+let customers = [];
+let scriptUrl = "";
+let currentTab = "send";
+let selectedCustomer = null;
+let pdfFile = null;
+let editingId = null;
+
+function init() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    customers = raw ? JSON.parse(raw) : defaultCustomers;
+  } catch(e) { customers = defaultCustomers; }
+  scriptUrl = localStorage.getItem(SCRIPT_URL_KEY) || "";
+  document.getElementById("script-url").value = scriptUrl;
+  renderSendList();
+  renderCustomerList();
+}
+
+function saveCustomers() { localStorage.setItem(STORAGE_KEY, JSON.stringify(customers)); }
+
+function switchTab(tab) {
+  ["send","customers","settings"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    document.getElementById("tab-" + t + "-btn").classList.toggle("active", t === tab);
+  });
+  currentTab = tab;
+  if (tab === "send") renderSendList();
+  if (tab === "customers") { renderCustomerList(); cancelForm(); }
+}
+
+function initials(name) {
+  return name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
+}
+
+function showStatus(containerId, type, msg) {
+  const icons = { success: "ti-circle-check", error: "ti-alert-circle", info: "ti-info-circle" };
+  document.getElementById(containerId).innerHTML =
+    `<div class="status-msg status-${type}"><i class="ti ${icons[type]}" aria-hidden="true"></i><span>${msg}</span></div>`;
+}
+
+function clearStatus(containerId) { document.getElementById(containerId).innerHTML = ""; }
+
+// ── Send tab ──
+function renderSendList() {
+  const q = (document.getElementById("send-search")?.value || "").toLowerCase();
+  const filtered = customers.filter(c =>
+    c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)
+  );
+  const el = document.getElementById("send-customer-list");
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-users" aria-hidden="true"></i>Keine Kunden gefunden.</div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(c => `
+    <div class="customer-row selectable" onclick="selectCustomer(${c.id})" role="button" tabindex="0">
+      <div class="avatar">${initials(c.name)}</div>
+      <div class="customer-info">
+        <div class="customer-name">${escHtml(c.name)}</div>
+        <div class="customer-email">${escHtml(c.email)}</div>
+      </div>
+      <i class="ti ti-chevron-right" style="color:var(--color-text-secondary);font-size:16px;" aria-hidden="true"></i>
+    </div>
+  `).join("");
+}
+
+function selectCustomer(id) {
+  selectedCustomer = customers.find(c => c.id === id);
+  if (!selectedCustomer) return;
+  pdfFile = null;
+  document.getElementById("send-select").classList.add("hidden");
+  document.getElementById("send-compose").classList.remove("hidden");
+  document.getElementById("mail-subject").value = `Post für ${selectedCustomer.name}`;
+  document.getElementById("mail-note").value = "";
+  document.getElementById("dropzone").classList.remove("hidden");
+  document.getElementById("file-chip").classList.add("hidden");
+  document.getElementById("send-btn").disabled = true;
+  clearStatus("send-status");
+  document.getElementById("send-customer-card").innerHTML = `
+    <div class="avatar">${initials(selectedCustomer.name)}</div>
+    <div>
+      <div style="font-weight:500;font-size:14px;">${escHtml(selectedCustomer.name)}</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);">${escHtml(selectedCustomer.email)}</div>
+    </div>
+  `;
+}
+
+function backToSelect() {
+  document.getElementById("send-compose").classList.add("hidden");
+  document.getElementById("send-select").classList.remove("hidden");
+  selectedCustomer = null; pdfFile = null;
+  clearStatus("send-status");
+}
+
+function handleFile(e) {
+  const f = e.target.files[0];
+  if (!f || f.type !== "application/pdf") {
+    showStatus("send-status", "error", "Bitte nur PDF-Dateien auswählen.");
+    return;
+  }
+  pdfFile = f;
+  document.getElementById("dropzone").classList.add("hidden");
+  document.getElementById("file-chip").classList.remove("hidden");
+  document.getElementById("file-name").textContent = f.name;
+  document.getElementById("send-btn").disabled = false;
+  clearStatus("send-status");
+}
+
+function clearFile() {
+  pdfFile = null;
+  document.getElementById("pdf-input").value = "";
+  document.getElementById("dropzone").classList.remove("hidden");
+  document.getElementById("file-chip").classList.add("hidden");
+  document.getElementById("send-btn").disabled = true;
+}
+
+async function sendMail() {
+  if (!scriptUrl) { showStatus("send-status","error","Bitte zuerst die Apps Script URL in den Einstellungen hinterlegen."); return; }
+  if (!pdfFile)   { showStatus("send-status","error","Bitte eine PDF-Datei auswählen."); return; }
+
+  const btn = document.getElementById("send-btn");
+  const icon = document.getElementById("send-icon");
+  const label = document.getElementById("send-label");
+  btn.disabled = true;
+  icon.className = "ti ti-loader-2 spin";
+  label.textContent = "Wird gesendet…";
+  showStatus("send-status","info","Mail wird gesendet…");
+
+  try {
+    const base64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(",")[1]);
+      r.onerror = () => rej(new Error("Lesefehler"));
+      r.readAsDataURL(pdfFile);
+    });
+
+    await fetch(scriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        to: selectedCustomer.email,
+        subject: document.getElementById("mail-subject").value,
+        note: document.getElementById("mail-note").value,
+        filename: pdfFile.name,
+        pdfBase64: base64,
+      }),
+      mode: "no-cors",
+    });
+
+    showStatus("send-status","success",`✓ Mail gesendet an ${selectedCustomer.email}`);
+    icon.className = "ti ti-circle-check";
+    label.textContent = "Gesendet!";
+    setTimeout(() => {
+      backToSelect();
+      icon.className = "ti ti-send";
+      label.textContent = "Mail senden";
+    }, 2200);
+  } catch(e) {
+    showStatus("send-status","error","Verbindungsfehler. Bitte Apps Script URL in den Einstellungen prüfen.");
+    btn.disabled = false;
+    icon.className = "ti ti-send";
+    label.textContent = "Mail senden";
+  }
+}
+
+// ── Customer tab ──
+function renderCustomerList() {
+  const q = (document.getElementById("customer-search")?.value || "").toLowerCase();
+  const filtered = customers.filter(c =>
+    c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)
+  );
+  const el = document.getElementById("customer-list");
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-users" aria-hidden="true"></i>Keine Kunden. Füge den ersten hinzu!</div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(c => `
+    <div class="customer-row">
+      <div class="avatar">${initials(c.name)}</div>
+      <div class="customer-info">
+        <div class="customer-name">${escHtml(c.name)}</div>
+        <div class="customer-email">${escHtml(c.email)}</div>
+      </div>
+      <div class="customer-actions">
+        <button class="btn btn-sm" onclick="editCustomer(${c.id})" title="Bearbeiten" aria-label="Bearbeiten">
+          <i class="ti ti-edit" aria-hidden="true"></i>
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="deleteCustomer(${c.id})" title="Löschen" aria-label="Löschen">
+          <i class="ti ti-trash" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function showAddForm() {
+  editingId = null;
+  document.getElementById("form-title").textContent = "Neuer Kunde";
+  document.getElementById("f-name").value = "";
+  document.getElementById("f-email").value = "";
+  document.getElementById("form-save-btn").disabled = true;
+  document.getElementById("customer-form").classList.remove("hidden");
+  document.getElementById("add-btn").classList.add("hidden");
+  document.getElementById("f-name").focus();
+}
+
+function editCustomer(id) {
+  const c = customers.find(x => x.id === id);
+  if (!c) return;
+  editingId = id;
+  document.getElementById("form-title").textContent = "Kunde bearbeiten";
+  document.getElementById("f-name").value = c.name;
+  document.getElementById("f-email").value = c.email;
+  document.getElementById("form-save-btn").disabled = false;
+  document.getElementById("customer-form").classList.remove("hidden");
+  document.getElementById("add-btn").classList.add("hidden");
+}
+
+function cancelForm() {
+  editingId = null;
+  document.getElementById("customer-form").classList.add("hidden");
+  document.getElementById("add-btn").classList.remove("hidden");
+}
+
+function validateForm() {
+  const name  = document.getElementById("f-name").value.trim();
+  const email = document.getElementById("f-email").value.trim();
+  document.getElementById("form-save-btn").disabled = !(name && email && email.includes("@"));
+}
+
+function saveCustomer() {
+  const name  = document.getElementById("f-name").value.trim();
+  const email = document.getElementById("f-email").value.trim();
+  if (!name || !email) return;
+  if (editingId) {
+    customers = customers.map(c => c.id === editingId ? { ...c, name, email } : c);
+  } else {
+    customers.push({ id: Date.now(), name, email });
+  }
+  saveCustomers();
+  cancelForm();
+  renderCustomerList();
+}
+
+function deleteCustomer(id) {
+  if (!confirm("Kunden wirklich löschen?")) return;
+  customers = customers.filter(c => c.id !== id);
+  saveCustomers();
+  renderCustomerList();
+}
+
+// ── Settings ──
+function settingsDirty() {
+  document.getElementById("settings-save-btn").disabled = false;
+  clearStatus("settings-status");
+}
+
+function saveSettings() {
+  scriptUrl = document.getElementById("script-url").value.trim();
+  localStorage.setItem(SCRIPT_URL_KEY, scriptUrl);
+  document.getElementById("settings-save-btn").disabled = true;
+  showStatus("settings-status","success","URL gespeichert.");
+}
+
+// ── Export / Import ──
+function exportCustomers() {
+  const json = JSON.stringify(customers, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "kundenliste.json"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importCustomers(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error("Kein Array");
+      customers = data;
+      saveCustomers();
+      renderCustomerList();
+      showStatus("settings-status","success",`${data.length} Kunden importiert.`);
+    } catch(err) {
+      showStatus("settings-status","error","Ungültige Datei. Bitte eine exportierte kundenliste.json verwenden.");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+init();
+</script>
+</body>
+</html>
